@@ -1,0 +1,17 @@
+{% extends 'base_update.html' %}
+
+{% block title %}更新员工{% endblock %}
+
+{% block content %}
+<h1>更新员工</h1>
+
+<form method="POST">
+    {% csrf_token %}
+    
+    <!-- Display the form fields for updating the employee -->
+    {{ form.as_p }}
+
+    <button type="submit">保存</button>
+</form>
+
+{% endblock %}

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>联系人管理</title>
+    <style>
+        body {
+            background: #e3f2fd;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+        .contacts-box {
+            background: #fff;
+            margin: 60px auto;
+            padding: 30px 40px 25px 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+            width: 400px;
+        }
+        h2 {
+            text-align: center;
+            color: #1976d2;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        li:last-child {
+            border-bottom: none;
+        }
+        a {
+            color: #1976d2;
+            text-decoration: none;
+            margin-left: 10px;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        form {
+            margin-top: 18px;
+            display: flex;
+            justify-content: space-between;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 15px;
+        }
+        button {
+            padding: 8px 18px;
+            background: #1976d2;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 15px;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1565c0;
+        }
+        .nav-links {
+            text-align: center;
+            margin-top: 18px;
+        }
+        .nav-links a {
+            color: #1976d2;
+            margin: 0 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="contacts-box">
+        <h2>联系人列表</h2>
+        <ul>
+            {% for c in contacts %}
+                <li>
+                    <span>{{ c }}</span>
+                    <a href="{{ url_for('chat', contact=c) }}">聊天</a>
+                </li>
+            {% endfor %}
+        </ul>
+        <form method="post">
+            <input type="text" name="contact" placeholder="新联系人" required>
+            <button type="submit">添加</button>
+        </form>
+        <div class="nav-links">
+            <a href="{{ url_for('index') }}">返回主页</a> | <a href="{{ url_for('logout') }}">退出</a>
+        </div>
+    </div>
+</body>
+</html>

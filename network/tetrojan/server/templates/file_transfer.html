@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>File Transfer</title>
+  <link rel="stylesheet" href="https://unpkg.com/@picocss/pico@latest/css/pico.min.css">
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1 { text-align: center; }
+    .form-container { width: 90%; margin: 20px auto; }
+    .form-container input, .form-container select { padding: 6px; margin: 0 8px 8px 0; }
+    .form-container button { padding: 6px 12px; }
+    .status { margin-top: 20px; color: green; }
+    .error { margin-top: 20px; color: red; }
+  </style>
+</head>
+<body>
+  <h1>File Transfer</h1>
+  <div style="text-align:center; margin-bottom: 20px;">
+    <a href="/admin/clients" class="btn">← 返回客户端列表</a>
+  </div>
+  <div class="form-container">
+    <label>Source Client:
+      <select id="sourceClient"></select>
+    </label>
+    <label>Target Client:
+      <select id="targetClient"></select>
+    </label>
+    <label>Filename:
+      <input type="text" id="filename" placeholder="example.txt">
+    </label>
+    <button id="transferBtn">Transfer</button>
+    <div id="statusMsg" class="status"></div>
+    <div id="errorMsg" class="error"></div>
+  </div>
+
+  <script>
+    let clients = [];
+
+    // 获取客户端列表
+    function fetchClients() {
+      fetch('/api/admin/clients', { credentials: 'include' })
+        .then(r => r.json())
+        .then(data => {
+          if (data.status !== 'success') {
+            document.getElementById('errorMsg').innerText = 'Failed to load clients.';
+            return;
+          }
+          clients = data.data;
+          const sourceSelect = document.getElementById('sourceClient');
+          const targetSelect = document.getElementById('targetClient');
+          sourceSelect.innerHTML = '';
+          targetSelect.innerHTML = '';
+          clients.forEach(c => {
+            const opt1 = document.createElement('option');
+            opt1.value = c.client_id;
+            opt1.innerText = c.client_id;
+            sourceSelect.appendChild(opt1);
+
+            const opt2 = document.createElement('option');
+            opt2.value = c.client_id;
+            opt2.innerText = c.client_id;
+            targetSelect.appendChild(opt2);
+          });
+        })
+        .catch(() => {
+          document.getElementById('errorMsg').innerText = 'Error fetching clients.';
+        });
+    }
+
+    // 发起文件传输请求
+    document.getElementById('transferBtn').onclick = () => {
+      const sourceClient = document.getElementById('sourceClient').value;
+      const targetClient = document.getElementById('targetClient').value;
+      const filename = document.getElementById('filename').value.trim();
+
+      if (!sourceClient || !targetClient || !filename) {
+        alert('请填写所有字段');
+        return;
+      }
+
+      document.getElementById('statusMsg').innerText = '正在传输文件...';
+      document.getElementById('errorMsg').innerText = '';
+
+      fetch('/api/admin/file_transfer', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          source_client_id: sourceClient,
+          target_client_id: targetClient,
+          filename: filename
+        })
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.status === 'ok') {
+          document.getElementById('statusMsg').innerText = '文件传输已启动。';
+        } else {
+          document.getElementById('errorMsg').innerText = '传输失败：' + data.message;
+        }
+      })
+      .catch(() => {
+        document.getElementById('errorMsg').innerText = '请求错误。';
+      });
+    };
+
+    // 初始化
+    document.addEventListener('DOMContentLoaded', fetchClients);
+  </script>
+</body>
+</html>

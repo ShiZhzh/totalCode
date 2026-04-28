@@ -1,0 +1,36 @@
+{
+  "video_disks": [
+    {
+            "id": "1",
+            "name": "1",
+            "path": "G:\\teleplay"
+    },
+    {
+            "id": "2",
+            "name": "2",
+            "path": "F:\\MEDIA"
+    }
+  ],
+  "settings": {
+      "chunk_size":131072,
+      "max_chunk_size": 33554432,
+      "default_disk": "default",
+      "enable_thumbnails": false,
+      "max_folder_depth": 10,
+      "max_threads": 3,
+      "thread_timeout": 300,
+      "read_buffer_size": 134217728
+    },
+    "users":[
+      {
+        "username": "admin",
+        "password": "admin123",
+        "role": "admin"
+      },
+      {
+        "username": "1",
+        "password": "1",
+        "role": "admin"
+      }
+    ]
+}

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>所有聊天记录（管理员）</title>
+    <style>
+        body {
+            background: #fffde7;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+        .admin-box {
+            background: #fff;
+            margin: 60px auto;
+            padding: 30px 40px 25px 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+            width: 600px;
+        }
+        h2 {
+            text-align: center;
+            color: #fbc02d;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 18px;
+        }
+        th, td {
+            border: 1px solid #ffe082;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background: #fff9c4;
+            color: #fbc02d;
+        }
+        td {
+            background: #fffde7;
+        }
+        .nav-links {
+            text-align: center;
+            margin-top: 18px;
+        }
+        .nav-links a {
+            color: #fbc02d;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-box">
+        <h2>所有聊天记录</h2>
+        <table>
+            <tr>
+                <th>发送者</th>
+                <th>接收者</th>
+                <th>内容</th>
+            </tr>
+            {% for m in messages %}
+            <tr>
+                <td>{{ m.from }}</td>
+                <td>{{ m.to }}</td>
+                <td>{{ m.msg }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        <div class="nav-links">
+            <a href="{{ url_for('logout') }}">退出</a>
+        </div>
+    </div>
+</body>
+</html>

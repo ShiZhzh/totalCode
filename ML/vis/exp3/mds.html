@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+  <meta charset="UTF-8" />
+  <title>MDS 可视化</title>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { margin: 16px; font-family: Arial, sans-serif; }
+    .plot { width: 100%; max-width: 1500px; height: 720px; margin: 0 auto 24px; }
+  </style>
+</head>
+<body>
+  <h2>MDS 2D（MDS1 vs MDS2）</h2>
+  <div id="plot2d" class="plot"></div>
+
+  <h2>MDS 3D（MDS1 vs MDS2 vs MDS3）</h2>
+  <div id="plot3d" class="plot"></div>
+
+  <script>
+    async function loadCSV(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('加载失败: ' + url);
+      const text = await res.text();
+      const lines = text.trim().split(/\r?\n/);
+      const header = lines[0].split(',');
+      const idx = key => header.indexOf(key);
+      const iX = idx('MDS1'), iY = idx('MDS2'), iZ = idx('MDS3'), iSpecies = idx('species');
+
+      return lines.slice(1).map(line => {
+        const cols = line.split(',');
+        return {
+          MDS1: +cols[iX],
+          MDS2: +cols[iY],
+          MDS3: iZ >= 0 ? +cols[iZ] : null,
+          species: cols[iSpecies]
+        };
+      });
+    }
+
+    function groupBySpecies(rows) {
+      const map = new Map();
+      for (const r of rows) {
+        if (!map.has(r.species)) map.set(r.species, []);
+        map.get(r.species).push(r);
+      }
+      return map;
+    }
+
+    function getPalette(n) {
+      const base = ['#1f77b4','#ff7f0e','#2ca02c','#d62728','#9467bd',
+                    '#8c564b','#e377c2','#7f7f7f','#bcbd22','#17becf'];
+      return base.slice(0, n);
+    }
+
+    async function render2D() {
+      const data = await loadCSV('mds_2d.csv');
+      const groups = groupBySpecies(data);
+      const colors = getPalette(groups.size);
+      const traces = [];
+      let i = 0;
+      for (const [species, rows] of groups.entries()) {
+        traces.push({
+          x: rows.map(r => r.MDS1),
+          y: rows.map(r => r.MDS2),
+          mode: 'markers',
+          type: 'scatter',
+          name: species,
+          marker: { color: colors[i++], size: 6 }
+        });
+      }
+      const layout = {
+        title: 'MDS 2D',
+        xaxis: { title: 'MDS1' },
+        yaxis: { title: 'MDS2' },
+        showlegend: true
+      };
+      Plotly.newPlot('plot2d', traces, layout, { responsive: true });
+    }
+
+    async function render3D() {
+      const data = await loadCSV('mds_3d.csv');
+      const groups = groupBySpecies(data);
+      const colors = getPalette(groups.size);
+      const traces = [];
+      let i = 0;
+      for (const [species, rows] of groups.entries()) {
+        traces.push({
+          x: rows.map(r => r.MDS1),
+          y: rows.map(r => r.MDS2),
+          z: rows.map(r => r.MDS3),
+          mode: 'markers',
+          type: 'scatter3d',
+          name: species,
+          marker: { color: colors[i++], size: 3 }
+        });
+      }
+      const layout = {
+        title: 'MDS 3D',
+        scene: {
+          xaxis: { title: 'MDS1' },
+          yaxis: { title: 'MDS2' },
+          zaxis: { title: 'MDS3' }
+        },
+        showlegend: true
+      };
+      Plotly.newPlot('plot3d', traces, layout, { responsive: true });
+    }
+
+    (async function init() {
+      try {
+        await render2D();
+        await render3D();
+      } catch (e) {
+        console.error(e);
+        document.getElementById('plot2d').textContent = msg;
+        document.getElementById('plot3d').textContent = msg;
+      }
+    })();
+  </script>
+</body>
+</html>

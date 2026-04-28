@@ -1,0 +1,7 @@
+*.spec
+build
+dist
+*.dll
+*.pyd
+*.zip
+*.exe

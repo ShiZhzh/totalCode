@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>与 {{ contact }} 聊天</title>
+    <style>
+        body {
+            background: #fce4ec;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+        .chat-box {
+            background: #fff;
+            margin: 60px auto;
+            padding: 30px 40px 25px 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+            width: 420px;
+        }
+        h2 {
+            text-align: center;
+            color: #d81b60;
+        }
+        .chat-history {
+            border: 1px solid #eee;
+            padding: 10px;
+            height: 300px;
+            overflow-y: auto;
+            background: #f8bbd0;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        .chat-message {
+            margin-bottom: 8px;
+        }
+        .chat-message b {
+            color: #ad1457;
+        }
+        form {
+            display: flex;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 15px;
+        }
+        button {
+            padding: 8px 18px;
+            background: #d81b60;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 15px;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #ad1457;
+        }
+        .nav-links {
+            text-align: center;
+            margin-top: 18px;
+        }
+        .nav-links a {
+            color: #d81b60;
+            margin: 0 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-box">
+        <h2>与 {{ contact }} 的聊天</h2>
+        <div class="chat-history">
+            {% for m in messages %}
+                <div class="chat-message">
+                    <b>{{ m.from }}:</b> {{ m.msg }}
+                </div>
+            {% endfor %}
+        </div>
+        <form method="post">
+            <input type="text" name="msg" required placeholder="输入消息...">
+            <button type="submit">发送</button>
+        </form>
+        <div class="nav-links">
+            <a href="{{ url_for('contacts') }}">返回联系人</a> | <a href="{{ url_for('logout') }}">退出</a>
+        </div>
+    </div>
+</body>
+</html>

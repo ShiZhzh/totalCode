@@ -1,0 +1,42 @@
+[
+  {
+    "from": "alice",
+    "to": "bob",
+    "msg": "你好，bob！"
+  },
+  {
+    "from": "bob",
+    "to": "alice",
+    "msg": "你好，alice！"
+  },
+  {
+    "from": "admin",
+    "to": "alice",
+    "msg": "请遵守聊天规范"
+  },
+  {
+    "from": "bob",
+    "to": "alice",
+    "msg": "hello"
+  },
+  {
+    "from": "alice",
+    "to": "bob",
+    "msg": "wdf"
+  },
+  {
+    "from": "bob",
+    "to": "alice",
+    "msg": "hello"
+  },
+  {
+    "from": "bob",
+    "to": "alice",
+    "msg": "wdffff"
+  },
+  {
+    "from": "alice",
+    "to": "bob",
+    "msg": "wdf"
+  }
+]

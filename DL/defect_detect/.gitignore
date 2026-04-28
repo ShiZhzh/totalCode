@@ -1,0 +1,9 @@
+datasets/*
+Font
+runs
+save_data
+*.pt
+TestFiles
+*.pyc
+dataset_test
+*.pkl

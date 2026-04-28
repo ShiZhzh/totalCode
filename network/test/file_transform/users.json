@@ -1,0 +1,10 @@
+{
+  "alice": {
+    "password": "alicepsw",
+    "friends": ["bob"]
+  },
+  "bob": {
+    "password": "bobpsw",
+    "friends": ["alice"]
+  }
+}

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+  <meta charset="UTF-8" />
+  <title>t-SNE 可视化</title>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { margin: 16px; font-family: Arial, sans-serif; }
+    .plot { width: 100%; max-width: 1500px; height: 720px; margin: 0 auto 24px; }
+  </style>
+</head>
+<body>
+  <h2>t-SNE 2D（TSNE1 vs TSNE2）</h2>
+  <div id="plot2d" class="plot"></div>
+
+  <h2>t-SNE 3D（TSNE1 vs TSNE2 vs TSNE3）</h2>
+  <div id="plot3d" class="plot"></div>
+
+  <script>
+    async function loadCSV(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('加载失败: ' + url);
+      const text = await res.text();
+      const lines = text.trim().split(/\r?\n/);
+      const header = lines[0].split(',');
+      const idx = key => header.indexOf(key);
+      const iX = idx('TSNE1'), iY = idx('TSNE2'), iZ = idx('TSNE3'), iSpecies = idx('species');
+
+      return lines.slice(1).map(line => {
+        const cols = line.split(',');
+        return {
+          X: +cols[iX],
+          Y: +cols[iY],
+          Z: iZ >= 0 ? +cols[iZ] : null,
+          species: cols[iSpecies]
+        };
+      });
+    }
+
+    function groupBySpecies(rows) {
+      const map = new Map();
+      for (const r of rows) {
+        if (!map.has(r.species)) map.set(r.species, []);
+        map.get(r.species).push(r);
+      }
+      return map;
+    }
+
+    function getPalette(n) {
+      const base = ['#1f77b4','#ff7f0e','#2ca02c','#d62728','#9467bd',
+                    '#8c564b','#e377c2','#7f7f7f','#bcbd22','#17becf'];
+      return base.slice(0, n);
+    }
+
+    async function render2D() {
+      const data = await loadCSV('tsne_2d.csv');
+      const groups = groupBySpecies(data);
+      const colors = getPalette(groups.size);
+      const traces = [];
+      let i = 0;
+      for (const [species, rows] of groups.entries()) {
+        traces.push({
+          x: rows.map(r => r.X),
+          y: rows.map(r => r.Y),
+          mode: 'markers',
+          type: 'scatter',
+          name: species,
+          marker: { color: colors[i++], size: 6 }
+        });
+      }
+      const layout = {
+        title: 't-SNE 2D',
+        xaxis: { title: 'TSNE1' },
+        yaxis: { title: 'TSNE2' },
+        showlegend: true
+      };
+      Plotly.newPlot('plot2d', traces, layout, {responsive: true});
+    }
+
+    async function render3D() {
+      const data = await loadCSV('tsne_3d.csv');
+      const groups = groupBySpecies(data);
+      const colors = getPalette(groups.size);
+      const traces = [];
+      let i = 0;
+      for (const [species, rows] of groups.entries()) {
+        traces.push({
+          x: rows.map(r => r.X),
+          y: rows.map(r => r.Y),
+          z: rows.map(r => r.Z),
+          mode: 'markers',
+          type: 'scatter3d',
+          name: species,
+          marker: { color: colors[i++], size: 3 }
+        });
+      }
+      const layout = {
+        title: 't-SNE 3D',
+        scene: {
+          xaxis: { title: 'TSNE1', range: [-50, 50] },
+          yaxis: { title: 'TSNE2', range: [-50, 50] },
+          zaxis: { title: 'TSNE3', range: [-50, 50] }
+        },
+        showlegend: true
+      };
+      Plotly.newPlot('plot3d', traces, layout, {responsive: true});
+    }
+
+    (async function init() {
+      try {
+        await render2D();
+        await render3D();
+      } catch (e) {
+        console.error(e);
+        const msg = '加载或渲染失败：' + e.message;
+        document.getElementById('plot2d').textContent = msg;
+        document.getElementById('plot3d').textContent = msg;
+      }
+    })();
+  </script>
+</body>
+</html>

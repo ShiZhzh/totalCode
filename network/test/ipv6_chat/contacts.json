@@ -1,0 +1,5 @@
+{
+  "alice": ["bob"],
+  "bob": ["alice"],
+  "admin": ["alice", "bob"]
+}
