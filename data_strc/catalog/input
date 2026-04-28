@@ -1,0 +1,27 @@
+load tree2
+print
+cd /
+rename /itgttrqilx/zwojedvxpf xuqmrrzo
+print
+cd /itgttrqilx
+rename xuqmrrzo xuqmrrz
+print
+rename xuqmrrz nslxkivgkm
+rename a b
+
+rename xuqmrrz xuqmrrzo
+find xuqmrrzo
+
+copy /itgttrqilx/nslxkivgkm /rxvdlzgjtcszmmwomuzq
+print
+clear
+clear all
+
+merge tree1 tree2
+print
+size
+move /itgttrqilx/nslxkivgkm /covewixdviikfri
+print
+
+merge tree3 tree4
+print

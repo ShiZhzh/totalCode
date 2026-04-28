@@ -1,0 +1,83 @@
+//“没有上司的舞会”问题（树上选点最大权和，父子不能同时选）
+const int N = 6010;
+int n, happy[N], f[N][2];
+vector<int> tree[N];
+bool has_father[N]; // 找根用
+
+void dfs(int u) {
+    f[u][1] = happy[u];
+    for (int v : tree[u]) {
+        dfs(v);
+        f[u][0] += max(f[v][0], f[v][1]);
+        f[u][1] += f[v][0];
+    }
+}
+
+int main() {
+    cin >> n;
+    for (int i = 1; i <= n; i++) cin >> happy[i];
+    for (int i = 1; i < n; i++) {
+        int l, k;
+        cin >> l >> k;
+        tree[k].push_back(l);
+        has_father[l] = true;
+    }
+    int root = 1;
+    while (has_father[root]) root++;
+    dfs(root);
+    cout << max(f[root][0], f[root][1]) << endl;
+}
+//城市规划（树上背包）
+const int N = 5e4 + 10, K = 110;
+struct Edge { int to, w; };
+vector<Edge> tree[N];
+int f[N][K]; // f[u][k]：u 为根的子树中选 k 个点的最小代价
+int size[N];
+
+void dfs(int u, int fa) {
+    f[u][1] = 0;
+    size[u] = 1;
+    for (auto e : tree[u]) {
+        int v = e.to, w = e.w;
+        if (v == fa) continue;
+        dfs(v, u);
+        for (int i = size[u]; i >= 1; i--) {
+            for (int j = 1; j <= size[v] && i + j <= K; j++) {
+                f[u][i + j] = min(f[u][i + j],
+                    f[u][i] + f[v][j] + j * (K - j) * w);
+            }
+        }
+        size[u] += size[v];
+    }
+}
+//最大区间和 III（长度不超过 m 的连续子数组最大和，单调队列优化）
+const int N = 1e5 + 10;
+int a[N], f[N], q[N];
+
+int main() {
+    int n, m;
+    cin >> n >> m;
+    for (int i = 1; i <= n; i++) cin >> a[i];
+    int ans = INT_MIN, head = 0, tail = 0;
+    for (int i = 1; i <= n; i++) {
+        f[i] = f[q[head]] + a[i];
+        while (head < tail && f[i] <= f[q[tail - 1]]) tail--;
+        q[tail++] = i;
+        if (q[head] < i - m) head++;
+        ans = max(ans, f[i]);
+    }
+    cout << ans << endl;
+}
+
+void in(long long &x){
+    x=0;char c=getchar();
+    long long y=1;
+    while(c<'0'||c>'9'){if(c=='-')y=-1;c=getchar();}
+    while(c>='0'&&c<='9'){x=(x<<3)+(x<<1)+c-'0';c=getchar();}
+    x*=y;
+}
+void o(long long x){
+    if(x<0){x=-x;putchar('-');}
+    if(x>9)o(x/10);
+    putchar(x%10+'0');
+}

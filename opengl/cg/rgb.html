@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RGB颜色实时显示（小数形式）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+
+  <!-- 配置Tailwind自定义颜色和字体 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#3B82F6',
+            secondary: '#10B981',
+            accent: '#8B5CF6',
+            neutral: '#1F2937',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .slider-thumb {
+        @apply appearance-none w-5 h-5 rounded-full bg-white border-2 border-primary cursor-pointer;
+      }
+      .slider-track {
+        @apply appearance-none h-2 rounded-lg outline-none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-100 min-h-screen font-sans">
+<div class="container mx-auto px-4 py-8 max-w-3xl">
+  <!-- 标题区域 -->
+  <header class="text-center mb-8">
+    <h1 class="text-[clamp(1.8rem,4vw,2.5rem)] font-bold text-neutral mb-2">
+      <i class="fa fa-paint-brush text-primary mr-2"></i>RGB颜色实时显示
+    </h1>
+    <p class="text-gray-600 text-lg">使用滑块调整RGB值（小数形式：0.0-1.0）</p>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="bg-white rounded-xl shadow-lg p-6 md:p-8">
+    <!-- 颜色预览区域 -->
+    <div class="mb-10">
+      <h2 class="text-lg font-semibold text-gray-700 mb-3">颜色预览</h2>
+      <div id="color-preview" class="w-full h-48 md:h-64 rounded-lg transition-all duration-300 shadow-inner border border-gray-200"></div>
+    </div>
+
+    <!-- RGB值显示区域 -->
+    <div class="bg-gray-50 rounded-lg p-4 mb-8">
+      <h2 class="text-lg font-semibold text-gray-700 mb-2">当前RGB值</h2>
+      <div class="flex flex-wrap gap-4">
+        <div class="flex items-center">
+          <span class="inline-block w-4 h-4 bg-red-500 rounded-full mr-2"></span>
+          <span class="text-gray-600">R: <span id="r-value" class="font-mono font-medium text-primary">0.5</span></span>
+        </div>
+        <div class="flex items-center">
+          <span class="inline-block w-4 h-4 bg-green-500 rounded-full mr-2"></span>
+          <span class="text-gray-600">G: <span id="g-value" class="font-mono font-medium text-secondary">0.5</span></span>
+        </div>
+        <div class="flex items-center">
+          <span class="inline-block w-4 h-4 bg-blue-500 rounded-full mr-2"></span>
+          <span class="text-gray-600">B: <span id="b-value" class="font-mono font-medium text-accent">0.5</span></span>
+        </div>
+        <div class="flex items-center ml-auto">
+          <span class="text-gray-600">组合: <span id="rgb-combination" class="font-mono font-medium text-neutral">(0.5, 0.5, 0.5)</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 控制滑块区域 -->
+    <div class="space-y-6">
+      <!-- 红色通道 -->
+      <div>
+        <div class="flex justify-between items-center mb-2">
+          <label for="red-slider" class="text-red-600 font-medium flex items-center">
+            <i class="fa fa-square mr-2"></i>红色通道 (R)
+          </label>
+          <span id="red-display" class="font-mono text-sm bg-gray-100 px-2 py-1 rounded">0.5</span>
+        </div>
+        <input
+                type="range"
+                id="red-slider"
+                min="0"
+                max="1"
+                step="0.01"
+                value="0.5"
+                class="slider-track w-full bg-red-200"
+                style="background: linear-gradient(to right, #000, #ff0000);"
+        >
+      </div>
+
+      <!-- 绿色通道 -->
+      <div>
+        <div class="flex justify-between items-center mb-2">
+          <label for="green-slider" class="text-green-600 font-medium flex items-center">
+            <i class="fa fa-square mr-2"></i>绿色通道 (G)
+          </label>
+          <span id="green-display" class="font-mono text-sm bg-gray-100 px-2 py-1 rounded">0.5</span>
+        </div>
+        <input
+                type="range"
+                id="green-slider"
+                min="0"
+                max="1"
+                step="0.01"
+                value="0.5"
+                class="slider-track w-full bg-green-200"
+                style="background: linear-gradient(to right, #000, #00ff00);"
+        >
+      </div>
+
+      <!-- 蓝色通道 -->
+      <div>
+        <div class="flex justify-between items-center mb-2">
+          <label for="blue-slider" class="text-blue-600 font-medium flex items-center">
+            <i class="fa fa-square mr-2"></i>蓝色通道 (B)
+          </label>
+          <span id="blue-display" class="font-mono text-sm bg-gray-100 px-2 py-1 rounded">0.5</span>
+        </div>
+        <input
+                type="range"
+                id="blue-slider"
+                min="0"
+                max="1"
+                step="0.01"
+                value="0.5"
+                class="slider-track w-full bg-blue-200"
+                style="background: linear-gradient(to right, #000, #0000ff);"
+        >
+      </div>
+    </div>
+
+    <!-- 功能按钮区 -->
+    <div class="mt-8 flex flex-wrap gap-3 justify-center">
+      <button id="reset-btn" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg transition-colors flex items-center">
+        <i class="fa fa-refresh mr-2"></i>重置
+      </button>
+      <button id="random-btn" class="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg transition-colors flex items-center">
+        <i class="fa fa-random mr-2"></i>随机颜色
+      </button>
+    </div>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="mt-8 text-center text-gray-500 text-sm">
+    <p>拖动滑块调整RGB值（0.0-1.0），实时查看颜色效果</p>
+  </footer>
+</div>
+
+<script>
+  // 获取DOM元素
+  const redSlider = document.getElementById('red-slider');
+  const greenSlider = document.getElementById('green-slider');
+  const blueSlider = document.getElementById('blue-slider');
+  const redDisplay = document.getElementById('red-display');
+  const greenDisplay = document.getElementById('green-display');
+  const blueDisplay = document.getElementById('blue-display');
+  const rValue = document.getElementById('r-value');
+  const gValue = document.getElementById('g-value');
+  const bValue = document.getElementById('b-value');
+  const rgbCombination = document.getElementById('rgb-combination');
+  const colorPreview = document.getElementById('color-preview');
+  const resetBtn = document.getElementById('reset-btn');
+  const randomBtn = document.getElementById('random-btn');
+
+  // 初始化滑块样式（针对不同浏览器）
+  function initSliderStyles() {
+    const sliders = document.querySelectorAll('input[type="range"]');
+    sliders.forEach(slider => {
+      // WebKit浏览器（Chrome, Safari）
+      slider.style.webkitAppearance = 'none';
+      // Firefox
+      slider.style.mozAppearance = 'none';
+    });
+
+    // 自定义滑块thumb样式
+    const style = document.createElement('style');
+    style.textContent = `
+                input[type="range"]::-webkit-slider-thumb {
+                    -webkit-appearance: none;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 50%;
+                    background: white;
+                    border: 2px solid #3B82F6;
+                    cursor: pointer;
+                }
+
+                input[type="range"]::-moz-range-thumb {
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 50%;
+                    background: white;
+                    border: 2px solid #3B82F6;
+                    cursor: pointer;
+                }
+            `;
+    document.head.appendChild(style);
+  }
+
+  // 更新颜色显示
+  function updateColor() {
+    // 获取当前滑块值（小数形式）
+    const r = parseFloat(redSlider.value).toFixed(2);
+    const g = parseFloat(greenSlider.value).toFixed(2);
+    const b = parseFloat(blueSlider.value).toFixed(2);
+
+    // 更新显示值
+    redDisplay.textContent = r;
+    greenDisplay.textContent = g;
+    blueDisplay.textContent = b;
+    rValue.textContent = r;
+    gValue.textContent = g;
+    bValue.textContent = b;
+    rgbCombination.textContent = `(${r}, ${g}, ${b})`;
+
+    // 更新预览颜色
+    colorPreview.style.backgroundColor = `rgb(${r * 255}, ${g * 255}, ${b * 255})`;
+
+    // 为了视觉效果，添加微妙的阴影变化
+    colorPreview.style.boxShadow = `0 0 20px rgba(${r * 255}, ${g * 255}, ${b * 255}, 0.5)`;
+  }
+
+  // 重置为初始值
+  function resetColors() {
+    redSlider.value = 0.5;
+    greenSlider.value = 0.5;
+    blueSlider.value = 0.5;
+    updateColor();
+  }
+
+  // 生成随机颜色
+  function randomColor() {
+    const r = (Math.random()).toFixed(2);
+    const g = (Math.random()).toFixed(2);
+    const b = (Math.random()).toFixed(2);
+
+    redSlider.value = r;
+    greenSlider.value = g;
+    blueSlider.value = b;
+    updateColor();
+  }
+
+  // 添加事件监听器
+  redSlider.addEventListener('input', updateColor);
+  greenSlider.addEventListener('input', updateColor);
+  blueSlider.addEventListener('input', updateColor);
+  resetBtn.addEventListener('click', resetColors);
+  randomBtn.addEventListener('click', randomColor);
+
+  // 初始化
+  initSliderStyles();
+  updateColor();
+</script>
+</body>
+</html>

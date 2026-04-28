@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.31)
+project(template)
+
+set(CMAKE_CXX_STANDARD 20)
+
+add_executable(template template.cpp)
+add_executable(main main.cpp)
+add_executable(union union.cpp)
+add_executable(dfs_bfs dfs_bfs.cpp)
+add_executable(kruskal kruskal.cpp)
+add_executable(math_skill math_skill.cpp)
+add_executable(map map.cpp)
+add_executable(toposort toposort.cpp)
+add_executable(Kosaraju Kosaraju.cpp)
+add_executable(trees trees.cpp)
+add_executable(sort sort.cpp)
+add_executable(lu_bound lu_bound.cpp)
+add_executable(exe exe.cpp)
